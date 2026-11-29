@@ -6,7 +6,29 @@ The backend and frontend senior engineers implement their respective production-
 
 For a planning-only session, invoke `tech-lead-planner` with a ticket and target repository. It delegates discovery and produces a plan directory containing requirements, clarifications, design, independent critique, incremental tasks, and verification and rollout guidance. An architecture specialist proposes a design, and a separate critic seeks evidence-based failure modes and documents their disposition. By default it uses `plans/<ticket-id-or-short-slug>/`; provide another path if preferred. When ticket systems, external documentation, or scoped operational evidence are relevant, the `planning-researcher` is instructed to gather them read-only using available authorized tools and configured access. Shell-capable profiles rely on host permissions and the active identity to enforce access; the profile itself does not prevent write commands, install integrations, or grant access. The architecture and critic profiles also rely on instructions and host permissions for their read-only boundaries; Kiro gives them shell access for bounded searches. It assesses frontend and backend scope by default, tracks missing UI design evidence, and plans cross-stack work when required. When the user answers questions or requests revisions, it reconciles affected deliverables, removes resolved items from the open-question list, and provides a concise guide to what changed and what to review. It stops before implementation. In a later session, give the directory and selected task to `tech-lead-orchestrator`, which revalidates relevant context before proceeding. The same specialist profiles and platform setup described below are required.
 
-The planning lead checks whether a connected research tool is available to the researcher, not just to the parent session. For Pi MCP or extension-dependent research, it launches the researcher in the background so ambient extensions can load; direct MCP selection may require a user-configured agent override. Other hosts need their own supported child-tool configuration. The plugin does not install or authorize MCP integrations; if a source remains unavailable to the child, the plan records the gap rather than claiming it was reviewed. The Pi researcher relies on its instructions and host permissions for its read-only boundary; omitting the tool allowlist does not enforce read-only access.
+The planning lead checks whether a connected research tool is available to the researcher, not just to the parent session. The plugin does not install or authorize MCP integrations; configure and authenticate the server in the host where the researcher runs. Access and permissions vary by host:
+
+- **Pi:** MCP-dependent research runs in the background. For built-in MCP, select the server in the researcher's local `agentOverrides` tools. For example, if your configured server is named `figma`, merge the following into `~/.pi/agent/settings.json` (or the target project's `.pi/settings.json`), preserving existing settings. Replace the server name with your own and, where supported, restrict selection to the specific read tools. Restart or reload Pi after changing the configuration.
+
+  ```json
+  {
+    "subagents": {
+      "agentOverrides": {
+        "planning-researcher": {
+          "tools": ["read", "grep", "find", "ls", "bash", "write", "mcp:figma"]
+        }
+      }
+    }
+  }
+  ```
+
+  This example exposes all selectable tools from that server, which may include write operations. For adapter-provided tools, follow the adapter and `pi-subagents` documentation instead; do not assume a built-in MCP selection works for every adapter.
+- **Kiro:** The bundled `planning-researcher` profile includes configured MCP servers and selects their tools. Reinstall the bundled profiles in the target workspace after updating the Power; importing the Power alone does not update workspace agents. MCP tool calls remain subject to Kiro's permissions.
+- **Claude Code:** The researcher has no explicit tool allowlist, so it can inherit available tools, subject to host permissions and restrictions. The MCP server still needs to be configured and authenticated in Claude Code.
+- **Codex:** Install the companion TOML agent as described below and configure the MCP server for the Codex environment. Tool availability depends on the active Codex host and permissions; a server in Pi is not automatically configured in Codex.
+- **GitHub Copilot:** This repository does not install Copilot agent profiles. Register a compatible `planning-researcher` profile and its MCP access in the Copilot surface you use; IDE, CLI and cloud configuration differ.
+
+In every host, verify access from the child itself. The researcher's read-only boundary is instructional; tool availability alone does not enforce it. If a source remains unavailable, the plan records the gap instead of claiming it was reviewed.
 
 ## Continue work in a fresh session
 
