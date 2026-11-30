@@ -72,7 +72,7 @@ After installation, start a new chat and ask: “Use the tech-lead-orchestrator 
 
 The Power installs skills, not custom-agent profiles. If you installed the Power into another project and the specialist agents are missing, open that project in Kiro and run `/setup-kiro-subagents`. The skill copies this Power's eleven specialist profiles into the workspace's `.kiro/agents/` folder. Trust the workspace and start a new chat before delegating. When you open this repository itself as the workspace, Kiro loads the profiles directly from `.kiro/agents/`.
 
-The Kiro backend-dev-tester and frontend-dev-tester profiles use Claude Sonnet 5.5; the other Kiro profiles use Claude Haiku 5.5. Kiro currently marks Haiku 5.5 experimental and limits availability by plan and region. If it is unavailable, choose an available model in Kiro or change the `model` field in `.kiro/agents/`. See [Kiro model availability](https://kiro.dev/docs/models/available-models/).
+The Kiro backend-dev-tester profile uses Claude Sonnet 5.5; the other Kiro profiles use Claude Haiku 5.5. Kiro currently marks Haiku 5.5 experimental and limits availability by plan and region. If it is unavailable, choose an available model in Kiro or change the `model` field in `.kiro/agents/`. See [Kiro model availability](https://kiro.dev/docs/models/available-models/).
 
 ## Install in Pi
 
@@ -127,7 +127,7 @@ cp agents/*.toml ~/.codex/agents/
 
 Restart Codex after copying. The `backend-senior-engineer` and `test-writer` definitions also refer to a separately installed TDD skill at `/Users/jparate/.agents/skills/tdd/SKILL.md`; update those `skills.config` paths to your local TDD skill location before using them elsewhere. The `documentation-writer` agent explores an assigned feature slice and writes Markdown documentation only.
 
-The Codex agent definitions use `gpt-6-luna`. The backend and frontend dev-testers use Sonnet in Claude Code, Kiro, and Pi; Kiro's other profiles use Haiku.
+The Codex agent definitions use `gpt-6-luna`. The backend dev-tester uses Sonnet in Claude Code, Kiro, and Pi; the frontend dev-tester uses Haiku 5.5 for cost.
 
 ## Working with coding agents
 

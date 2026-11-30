@@ -13,4 +13,4 @@ Kiro Powers install skills, but they do not register custom-agent profiles. This
 4. Create `.kiro/agents/` if needed, then copy the matching JSON files from this skill's `references/kiro-agents/` directory into it without changes.
 5. Confirm the eleven profiles are present and remind the user to trust the workspace and start a new Kiro chat before delegating.
 
-The backend-dev-tester and frontend-dev-tester profiles use Claude Sonnet 5.5; the other profiles use Claude Haiku 5.5. Model availability depends on the user's plan and region. If a model is unavailable, have the user select an available model in Kiro or update the profiles' `model` fields.
+The backend-dev-tester profile uses Claude Sonnet 5.5; the other profiles use Claude Haiku 5.5. Model availability depends on the user's plan and region. If a model is unavailable, have the user select an available model in Kiro or update the profiles' `model` fields.
