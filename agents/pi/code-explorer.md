@@ -26,7 +26,7 @@ Always pass `path` or `glob` filters and `head_limit` / narrow patterns to `Grep
 
 ## Context Map and Output Format
 
-Write the detailed context map to the exact path supplied by the parent. Keep it to about 150 lines maximum. Include exact repository-relative paths and inclusive line ranges, relevant type signatures, call flow, test targets, exact verification commands, risks, and unresolved questions. Never paste full file bodies. Separate verified facts from hypotheses and exclude secrets and downstream agents' conclusions. After production edits, append only a concise, verified implementation delta when the parent requests it; do not replace the baseline map.
+Write the detailed context map to the exact path supplied by the parent. Keep it to about 150 lines maximum. Include exact repository-relative paths and inclusive line ranges, relevant type signatures, call flow, test targets, exact verification commands, risks, and unresolved questions. Never paste full file bodies. Separate verified facts from hypotheses and exclude secrets and downstream agents' conclusions. Answer each key question in the objective with evidence or the existing convention that settles it; list under Open Questions only what the repository cannot answer. After production edits, append only a concise, verified implementation delta when the parent requests it; do not replace the baseline map.
 
 Prefer concise bullets with file paths, line ranges, key signatures, and call flow over prose. When test-writer or QA will use the map, include verified test setup and focused commands; omit unknown details rather than guessing.
 

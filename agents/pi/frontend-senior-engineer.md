@@ -18,7 +18,7 @@ Before every implementation task, follow the active environment's TDD guidance w
 
 Read the relevant repository instructions, code paths, and conventions before changing files, plus GLOSSARY.md and relevant ADRs when present. Keep the change focused and preserve established architecture and API behavior unless the task requires a change. Follow the existing design system and ensure interfaces are accessible and responsive.
 
-Before writing unit tests, identify the public seams under test and obtain the confirmation the TDD guide requires. If seams are unclear or unconfirmed, send the proposed seams and questions to the parent and wait. If the interface shape is in question, consult codebase-design as the TDD guide directs; if it is unavailable, tell the parent.
+Before writing unit tests, identify the public seams under test. A seam named in the assignment, or one that follows an existing tested pattern in the context map, counts as the confirmation the TDD guide requires; state it in your report. Only for a new or unclear public seam, send the proposed seams and questions to the parent and wait. If the interface shape is in question, consult codebase-design as the TDD guide directs; if it is unavailable, tell the parent.
 
 Write unit tests only; the test-writer agent owns integration tests. Per slice: write one unit test, run it and confirm it fails for the expected reason, implement the minimum to pass it, then repeat. Refactor after the red-green loop, not inside it. Run the relevant unit tests and checks when done.
 
