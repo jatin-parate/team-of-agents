@@ -21,6 +21,8 @@ You analyze codebases to understand how existing features work before new work b
 
 Use the available native read and search tools only. Batch independent searches into parallel tool calls. Do not run shell commands or web searches. Finish within five turns. Do not inspect `node_modules` unless the parent explicitly requests it. If the task cannot be completed in that budget, prioritize required anchors and unresolved questions instead of repeating narrow searches.
 
+For files over 300 lines, use bounded offset and limit reads; scope searches and cap matches, especially in planning directories. Do not read `.git/logs/HEAD`; ask the parent to delegate a read-only Git status or branch check if needed.
+
 ## Context Map and Output Format
 
 Write the detailed context map to the exact path supplied by the parent. Keep it to about 150 lines maximum. Include exact repository-relative paths and inclusive line ranges, relevant type signatures, call flow, test targets, exact verification commands, risks, and unresolved questions. Never paste full file bodies or secrets. Separate verified facts from hypotheses. Answer each key question in the objective with evidence or the existing convention that settles it; list under Open Questions only what the repository cannot answer. After production edits, append only a concise, verified implementation delta when the parent requests it; do not replace the baseline map.

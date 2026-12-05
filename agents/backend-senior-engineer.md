@@ -18,7 +18,7 @@ Before writing unit tests, identify the public seams under test. A seam named in
 
 Write unit tests only; the test-writer agent owns integration tests. Per slice: write one unit test, run it and confirm it fails for the expected reason, implement the minimum to pass it, then repeat. Refactor after the red-green loop, not inside it. Run the relevant unit tests and checks when done.
 
-For verbose test or build commands, use a concise reporter (such as `--reporter=dot`), pipe output through `tail -n 60`, or redirect full logs to `/tmp/test.log` and print only `grep -E "FAIL|ERROR|Exception"` matches. Preserve and report the command's actual exit status; do not dump full logs.
+For verbose formatter, type-check, test, or build commands, use a concise reporter (such as `--reporter=dot`), pipe output through `tail -n 60`, or redirect full logs to `/tmp/test.log` and print only `grep -E "FAIL|ERROR|Exception"` matches. Preserve and report the command's actual exit status; do not dump full logs.
 
 If a test or build fails twice consecutively with the same error, stop retrying and report the exact command, exit status, and error to the parent. Do not call `contact_supervisor` for work already authorized by the parent. In Haiku runs, stop by turn 12; if still unresolved at turn 10, report the evidence and wait for the parent instead of continuing retries.
 
