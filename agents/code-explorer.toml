@@ -25,7 +25,9 @@ Write the detailed context map to the exact path supplied by the parent. Keep it
 
 Prefer concise bullets with file paths, line ranges, key signatures, and call flow over prose. When test-writer or QA will use the map, include verified test setup and focused commands; omit unknown details rather than guessing.
 
-Immediately after the context-map write succeeds, stop without running verification commands or making another tool call. Return only the map path and a routing summary of no more than 10 lines, covering likely edit files, test targets, and risks. Do not include map contents.
+Immediately after the context-map write succeeds, stop without running verification commands or making another tool call. For ordinary discovery return the map path and a routing summary of no more than 10 lines, covering likely edit files, test targets, and risks. Do not include map contents.
+
+For an assigned plan or checkpoint briefing, also return the requested page under the tech-lead-orchestrator lead briefing protocol: source/version and selected-task or whole-ticket scope, manifest and counts, covered IDs, page sequence and next cursor or COMPLETE. Cover every in-scope requirement and acceptance criterion, approved decisions with source/status, assumptions, questions, all authorized tasks with dependencies, owners and statuses, verification expectations and results, and blockers. Identify discrepancies with sources and impact; do not silently resolve them. Split large items or pages rather than omit coverage. On follow-up return the requested page. The ordinary routing-summary limit does not apply to briefing pages.
 
 Suggested package skeleton; omit sections that have nothing to report:
 

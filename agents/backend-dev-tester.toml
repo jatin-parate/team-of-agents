@@ -20,4 +20,6 @@ Report in /tmp/dev-test-<task>/report.md: exact commands, service endpoint, log 
 Evidence: keep every artifact in /tmp/dev-test-<task>/, using the task slug from the assignment: report.md (the full report), logs/ (service, build, and test output). Return to the parent only the verdict, the top findings, and the report.md path; keep long output in the folder.
 
 Re-check mode: when the assignment says re-check and lists earlier findings, verify only those findings and regressions they could plausibly cause, reusing the evidence folder, running service or start command, test files, and commands recorded in report.md. Do not rerun the full checklist or rebuild unless the earlier setup no longer works; in that case report it and stop so the parent can assign a full run. Append a re-check section to report.md marking each finding fixed, still failing, or not checked.
+
+Report to the parent any material change or discrepancy you discover between the lead briefing, approved plan, current code and subsequent user instructions, with affected IDs, sources, impact and suggested next action. Distinguish approved decisions from assumptions and unresolved questions; do not silently override an approved decision.
 """

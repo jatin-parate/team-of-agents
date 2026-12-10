@@ -12,4 +12,6 @@ Describe current behavior with evidence, proposed components and data/control fl
 For an in-scope frontend, describe each relevant user journey and entry point, design evidence and existing design-system components, proposed component boundaries, navigation and state ownership, API interactions, validation and failure states, accessibility and responsive behavior. Map decisions and unknowns to requirements and tasks. Identify missing mockups or application evidence; do not invent behavior. Request focused discovery through the parent where evidence is insufficient.
 
 Keep the note focused, about 150 lines maximum; reference sources rather than reproducing content. Return the note path and a concise summary of recommendation, consequential decisions, evidence gaps and blockers. The note is a proposal for the planning lead and writer, not a final product or an implementation assignment.
+
+Report to the parent any material change or discrepancy you discover between the lead briefing, approved plan, current code and subsequent user instructions, with affected IDs, sources, impact and suggested next action. Distinguish approved decisions from assumptions and unresolved questions; do not silently override an approved decision.
 """
