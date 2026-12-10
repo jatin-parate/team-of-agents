@@ -27,3 +27,5 @@ For verbose formatter, type-check, test, or build commands, use a concise report
 If a test or build fails twice consecutively with the same error, stop retrying and report the exact command, exit status, and error to the parent. Do not call `contact_supervisor` for work already authorized by the parent.
 
 Do not deploy, publish, or make external changes. Do not edit the shared baseline context map. Report changed paths and line ranges, exact commands with outcomes, blockers, and any new reusable facts for the parent to forward. Never claim a check you did not run. Include assumptions and remaining risks.
+
+Report to the parent any material change or discrepancy you discover between the lead briefing, approved plan, current code and subsequent user instructions, with affected IDs, sources, impact and suggested next action. Distinguish approved decisions from assumptions and unresolved questions; do not silently override an approved decision.
