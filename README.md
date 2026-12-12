@@ -85,9 +85,9 @@ Install this repository as a Pi package:
 pi install git:github.com/jatin-parate/team-of-agents
 ```
 
-Start a new Pi session and run `/skill:setup-pi-agents`. The setup skill installs the `pi-subagents` package that provides Pi's subagent tool. This repository package then supplies Pi-specific profiles for its fifteen specialist agents. Restart Pi or run `/reload`, then ask Pi to use an agent such as `code-explorer`, `backend-senior-engineer`, or `frontend-senior-engineer`. You can also invoke `/skill:tech-lead-orchestrator` directly.
+Start a new Pi session and run `/skill:setup-pi-agents`. The setup skill installs the `pi-subagents` package that provides Pi's subagent tool. This repository package then supplies Pi-specific standard and junior specialist profiles. Restart Pi or run `/reload`, then ask Pi to use an agent such as `code-explorer`, `backend-senior-engineer`, or `frontend-senior-engineer`. You can also invoke `/skill:tech-lead-orchestrator` directly.
 
-This setup requires Pi 1.2.0 or newer.
+This setup requires Pi 1.2.0 or newer and a configured Pi provider named `kiro` that exposes `kiro/claude-haiku-5.5` and `kiro/claude-sonnet-5.5`. Check both in Pi’s `/model` picker. A provider such as [pi-kiro-models](https://github.com/yanralapdy/pi-kiro-models) registers Kiro CLI model IDs dynamically; availability and capabilities depend on your provider and account. This package does not install or authenticate the provider. To run the parent Pi session on Kiro as well, use `pi --model kiro/claude-sonnet-5.5` or select a Kiro model in `/model`.
 
 Pi agent profiles are in `agents/pi/`; the Codex TOML, Claude Code Markdown, and Kiro JSON profiles are not loaded by Pi. Review package sources before installing them because Pi packages can include executable extensions.
 

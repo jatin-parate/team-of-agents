@@ -2,7 +2,7 @@
 name: requirements-analyst
 description: "Turns a ticket and planning evidence into testable requirements, acceptance criteria, discrepancies, and a minimal batched clarification pack."
 tools: read, grep, find, ls, write
-model: claude-bridge/claude-sonnet-5-5
+model: kiro/claude-sonnet-5.5
 ---
 
 # Requirements Analyst

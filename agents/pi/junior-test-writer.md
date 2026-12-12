@@ -2,7 +2,7 @@
 name: junior-test-writer
 description: "Junior alternative to test-writer for bounded, low-risk work. Escalates ambiguity and material risks to the lead."
 tools: read, grep, find, ls, bash, edit, write
-model: claude-bridge/claude-haiku-5-5
+model: kiro/claude-haiku-5.5
 thinking: low
 ---
 

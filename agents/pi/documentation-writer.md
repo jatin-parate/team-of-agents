@@ -2,6 +2,7 @@
 name: documentation-writer
 description: "Codebase documentation specialist that deeply explores an assigned feature slice and creates or updates Markdown documentation."
 tools: read, grep, find, ls, bash, edit, write
+model: kiro/claude-sonnet-5.5
 ---
 
 # Documentation Writer Agent

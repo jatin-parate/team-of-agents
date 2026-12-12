@@ -2,7 +2,7 @@
 name: design-analyst
 description: "Analyzes supplied design sources for in-scope frontend journeys and produces a screen-by-screen state inventory, component mapping, and design gaps."
 tools: read, grep, find, ls, write
-model: claude-bridge/claude-haiku-5-5
+model: kiro/claude-haiku-5.5
 ---
 
 # Design Analyst
