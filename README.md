@@ -30,6 +30,9 @@ The planning lead checks whether a connected research tool is available to the r
 
 In every host, verify access from the child itself. The researcher's read-only boundary is instructional; tool availability alone does not enforce it. If a source remains unavailable, the plan records the gap instead of claiming it was reviewed.
 
+
+Both lead skills can route a clearly scoped, low-risk assignment to a named junior specialist and hand it back to the standard specialist when evidence, risk, or complexity warrants it. The [routing table](skills/tech-lead-orchestrator/SKILL.md#junior-routing-shared-with-the-planning-lead) covers all four harnesses. Junior assignments retain the same ownership, handoff, and independent review requirements. Refresh installed Codex or Kiro companion profiles to pick up the new names.
+
 ## Continue work in a fresh session
 
 Use the bundled **save-progress** prompt before leaving a task. It delegates a compact checkpoint to `.team-of-agents/progress/<task-slug>.md` in the target workspace, or to another shared durable Markdown path you provide. In a fresh session, use **resume-progress**, optionally supplying that path or task name. The lead loads the appropriate skill, delegates revalidation, and gives new specialists a fresh context map. If several unfinished tasks match, it asks you to choose. A planning checkpoint resumes planning; request implementation separately.
