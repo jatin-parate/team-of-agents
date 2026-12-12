@@ -91,6 +91,16 @@ This setup requires Pi 1.2.0 or newer and a configured Pi provider named `kiro` 
 
 Pi agent profiles are in `agents/pi/`; the Codex TOML, Claude Code Markdown, and Kiro JSON profiles are not loaded by Pi. Review package sources before installing them because Pi packages can include executable extensions.
 
+### Pi lead compaction and delegation guard
+
+When Team of Agents is already installed as a Pi package, run `pi update --extensions` after the changes land, then restart Pi or run `/reload`. The package manifest registers the bundled hook; no separate TokenEconomizer install or global compaction setting is required. If you pinned a revision or filtered package extensions, update the pin or include `extensions/orchestrator-guard.mjs`.
+
+The guard activates when Pi expands either installed lead skill via `/skill:…`, or when the lead reads that installed skill. It follows that session across resume; ordinary sessions and fresh specialist children are unchanged. Use `/team-orchestrator-guard status` to check it, or `on`/`off` to change the current session. While active, the lead can delegate and load bundled skills, but its direct tools (including Bash and direct data-inspection tools) are blocked before execution. This is not a sandbox for other extensions, specialists, or commands the user runs manually.
+
+The hook requests compaction at **85,000 estimated context tokens** at Pi tool-loop and settled boundaries. A mid-loop checkpoint can pause the run; send a follow-up to reconcile a fresh briefing and resume. This threshold does not guarantee that an individual provider request or the compaction request stays below 100K: token estimates, large inputs, model/provider behavior and tool outputs can cause overshoot. It does not verify cache hit rates, quota rates, or cost savings. Existing progress checkpoints and independent verification remain required.
+
+Backend dev-testing remains opt-in. The tester runs one consolidated read-only preflight before service startup and returns all failures in one sanitized report. On Pi, keep that tester run through sequential milestones, including targeted reruns and cleanup, whenever it remains eligible. See the [Kiro provider boundary and offline prefix check](docs/pi-kiro-prompt-cache.md) for the caching limits.
+
 ### Pi assistant telemetry
 
 The local helper combines assistant message events from a parent session JSONL and its immediate child logs matching `*/run-0/session.jsonl`. It keeps the first record for each top-level event `id`, orders the output by timestamp, and writes JSONL to stdout.
