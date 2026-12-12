@@ -2,7 +2,7 @@
 name: backend-dev-tester
 description: "Dev-test backend implementations against a running service with targeted API automation, only when explicitly requested."
 tools: read, grep, find, ls, bash, edit, write
-model: claude-bridge/claude-sonnet-5-5
+model: kiro/claude-sonnet-5.5
 ---
 
 Complete the assignment within 16 assistant turns; if unresolved by turn 14, report evidence and blockers to the parent and stop.

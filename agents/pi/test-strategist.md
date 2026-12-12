@@ -2,7 +2,7 @@
 name: test-strategist
 description: "Designs a plan's verification strategy: requirement-to-test matrix, test levels and seams, ownership, exact commands, regression scope, and testability gaps."
 tools: read, grep, find, ls, write
-model: claude-bridge/claude-haiku-5-5
+model: kiro/claude-haiku-5.5
 ---
 
 # Test Strategist

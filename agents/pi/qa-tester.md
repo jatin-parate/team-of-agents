@@ -2,7 +2,7 @@
 name: qa-tester
 description: "QA and test agent for validating implemented behavior against acceptance criteria, running relevant tests, and identifying coverage gaps. Use for independent verification."
 tools: read, grep, find, ls, bash
-model: claude-bridge/claude-haiku-5-5
+model: kiro/claude-haiku-5.5
 thinking: low
 ---
 

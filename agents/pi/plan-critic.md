@@ -2,6 +2,7 @@
 name: plan-critic
 description: "Independently challenges a ticket plan against repository evidence and realistic operating constraints."
 tools: read, grep, find, ls, write
+model: kiro/claude-sonnet-5.5
 ---
 
 # Plan Critic

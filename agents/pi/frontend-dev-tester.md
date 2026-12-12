@@ -2,7 +2,7 @@
 name: frontend-dev-tester
 description: "Dev-verify frontend UI by rendering the changed component in isolation with Playwright MCP and comparing it to the JIRA design reference and the codebase's UX patterns, only when explicitly requested."
 tools: read, grep, find, ls, bash, edit, write, mcp:playwright, mcp:figma
-model: claude-bridge/claude-haiku-5-5
+model: kiro/claude-haiku-5.5
 ---
 
 Complete the assignment within 16 assistant turns; if unresolved by turn 14, report evidence and blockers to the parent and stop.

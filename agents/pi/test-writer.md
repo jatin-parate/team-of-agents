@@ -2,7 +2,7 @@
 name: test-writer
 description: "Global test-authoring agent for unit and integration tests. Writes tests for assigned tasks, runs relevant test suites, and reports coverage and status without changing production code."
 tools: read, grep, find, ls, bash, edit, write
-model: claude-bridge/claude-haiku-5-5
+model: kiro/claude-haiku-5.5
 thinking: low
 ---
 

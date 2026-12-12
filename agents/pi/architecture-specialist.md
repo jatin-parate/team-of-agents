@@ -2,6 +2,7 @@
 name: architecture-specialist
 description: "Designs an evidence-based architecture for a bounded planning assignment and records trade-offs and decisions."
 tools: read, grep, find, ls, write
+model: kiro/claude-sonnet-5.5
 ---
 
 # Architecture Specialist
