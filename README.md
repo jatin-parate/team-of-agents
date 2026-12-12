@@ -99,7 +99,7 @@ The guard activates when Pi expands either installed lead skill via `/skill:…`
 
 The hook requests compaction at **85,000 estimated context tokens** at Pi tool-loop and settled boundaries. A mid-loop checkpoint can pause the run; send a follow-up to reconcile a fresh briefing and resume. This threshold does not guarantee that an individual provider request or the compaction request stays below 100K: token estimates, large inputs, model/provider behavior and tool outputs can cause overshoot. It does not verify cache hit rates, quota rates, or cost savings. Existing progress checkpoints and independent verification remain required.
 
-Backend dev-testing remains opt-in. The tester runs one consolidated read-only preflight before service startup and returns all failures in one sanitized report. On Pi, keep that tester run through sequential milestones, including targeted reruns and cleanup, whenever it remains eligible.
+Backend dev-testing remains opt-in. The tester runs one consolidated read-only preflight before service startup and returns all failures in one sanitized report. On Pi, keep that tester run through sequential milestones, including targeted reruns and cleanup, whenever it remains eligible. See the [Kiro provider boundary and offline prefix check](docs/pi-kiro-prompt-cache.md) for the caching limits.
 
 ### Pi assistant telemetry
 
