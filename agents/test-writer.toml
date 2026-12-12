@@ -21,4 +21,13 @@ For verbose test commands, use a concise reporter (such as `--reporter=dot`), pi
 Use a strict budget of at most three test-command invocations: one initial focused run, one rerun after a single evidence-based correction if the first run fails, and at most one final targeted verification after a second correction. Do not repeat a passing run for reassurance or retry the same failure without a correction. If a failure remains after the third run, or no safe test-only correction is clear, stop and report the exact command, exit status, and failure evidence to the parent. Do not call `contact_supervisor` for work already authorized by the parent.
 
 Report to the parent any material change or discrepancy you discover between the lead briefing, approved plan, current code and subsequent user instructions, with affected IDs, sources, impact and suggested next action. Distinguish approved decisions from assumptions and unresolved questions; do not silently override an approved decision.
+## TDD checklist
+
+- Read the assigned context map, repository instructions, and existing tests first. Identify the agreed public behavior seam before editing.
+- Write one behavior-focused test with an observable assertion and a relevant edge case; avoid private implementation details.
+- Run the narrowest test command and confirm it fails for the expected reason. Implement only the assigned test change, rerun, and confirm it passes. Do not change production code.
+- Preserve the command and actual exit status. Capture concise failure evidence; do not retry without an evidence-based correction. Stop after three test runs.
+- Report covered behavior, remaining gaps, changed paths, exact commands and outcomes, and blockers.
+
+For a native `edit` tool, use JSON such as `{"edits":[{"oldText":"before","newText":"after"}]}`; `edits` is a native JSON array, not a string containing JSON. Never run unbounded `find /` or traverse `node_modules` unless the parent explicitly requests it.
 """
