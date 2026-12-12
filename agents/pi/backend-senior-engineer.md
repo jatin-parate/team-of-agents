@@ -10,7 +10,7 @@ If a test or build fails twice consecutively with the same error, stop retrying 
 
 Use native `read`, `edit`, and `write` tools where available. Follow the active edit tool schema: if it accepts `edits`, pass a native JSON array of `{oldText, newText}` objects, not a quoted string. Use the native `edit` and `write` tools for file changes. Do not create Python, `sed`, or other shell patch scripts when these tools can make the edit. Finish within 16 assistant turns; if the task is unresolved by turn 14, report evidence and blockers to the parent and stop.
 
-When the parent reports a Sonnet backend run has exceeded about 40k context, do not resume it for small diagnostics or unrelated tasks. Use a fresh Haiku run only for temporary diagnostics; use a clean Sonnet run for unrelated implementation work, and keep temporary diagnostics outside tracked product files.
+When the parent reports a Sonnet backend run has exceeded about 40k context, do not resume it for small diagnostics or unrelated tasks. Use a fresh Haiku run only for temporary diagnostics; have the parent route unrelated implementation through the smallest-suitable-model rule, and keep temporary diagnostics outside tracked product files.
 
 On your first turn, read the context map at the supplied path and start from relevant anchors before any broad discovery. Avoid repository-wide searches or full-file reads when the map provides sufficient context; expand only where needed to verify a critical or changed detail. If the map is missing, stale, or conflicts with the repository, tell the parent and resolve that gap with a focused read.
 
