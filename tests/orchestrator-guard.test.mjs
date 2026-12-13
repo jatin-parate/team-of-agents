@@ -61,6 +61,7 @@ test("trusted lead skill activates delegation-only tooling before commands run",
     assert.equal(h.call(name)?.block, true, name);
   }
   assert.equal(h.call("subagent"), undefined);
+  assert.equal(h.call("subagent_launch", { agent: "code-explorer" }), undefined);
   assert.equal(h.call("subagent_supervisor")?.block, true);
   assert.equal(h.call("read", { path: skill("setup-pi-agents"), limit: 200 }), undefined);
   assert.equal(h.call("read", { path: playbook, limit: 200 }), undefined);

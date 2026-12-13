@@ -13,7 +13,8 @@ const SKILL_PATHS = new Map(SKILLS.map((name) => [
 ]));
 const PLAYBOOK_PATH = fileURLToPath(new URL("../skills/tech-lead-orchestrator/references/orchestration-playbook.md", import.meta.url));
 const LEAD_PROMPT = /^<skill name="(tech-lead-orchestrator|tech-lead-planner)" location="([^"\r\n]+)">\n/;
-const DELEGATION_TOOLS = new Set(["subagent"]);
+// Workflow dispatch emits this internal admission hook for each child.
+const DELEGATION_TOOLS = new Set(["subagent", "subagent_launch"]);
 const LEAD_TOOLS = new Set(["read", "subagent"]);
 const MAX_LEAD_READ_LINES = 200;
 const LEAD_MODE_MARKER = "[HARNESS:team-of-agents mode=lead]";

@@ -591,6 +591,7 @@ def build_audit(session_id: str, sessions_root: Path) -> dict[str, Any]:
     user_timestamps: list[datetime] = []
     parent_tool_stats: dict[str, dict[str, Any]] = {}
     parent_tool_in_by_id: dict[str, int] = {}
+    parent_dispatch_by_id: dict[str, dict[str, Any]] = {}
     parent_heaviest: list[dict[str, Any]] = []
     parent_files_read: set[str] = set()
     ext_snapshots: list[dict[str, Any]] = []
@@ -631,6 +632,19 @@ def build_audit(session_id: str, sessions_root: Path) -> dict[str, Any]:
                     }
                 )
 
+        elif etype == "custom_message" and entry.get("customType") == "subagent-notify":
+            details = entry.get("details") or {}
+            for run in details.get("runs", []):
+                if not isinstance(run, dict) or not run.get("runId"):
+                    continue
+                meta = run_meta_from_parent.setdefault(run["runId"], {})
+                for source, target in (("agent", "agent"), ("sessionName", "sessionName")):
+                    if run.get(source) is not None:
+                        meta[target] = run[source]
+                tokens = usage_tokens(run.get("usage"))
+                if tokens is not None:
+                    meta["parentLoggedTokens"] = tokens
+
         elif etype == "message":
             msg = entry.get("message") or {}
             role = msg.get("role")
@@ -669,6 +683,8 @@ def build_audit(session_id: str, sessions_root: Path) -> dict[str, Any]:
                             tcs.append(summarize_tool_call(blk))
                             pt_name = str(blk.get("name") or "unknown")
                             pt_args = blk.get("arguments") or blk.get("input") or {}
+                            if pt_name == "subagent" and blk.get("id") and isinstance(pt_args, dict):
+                                parent_dispatch_by_id[str(blk["id"])] = pt_args
                             pt_in = _est_tok(pt_args)
                             if blk.get("id"):
                                 parent_tool_in_by_id[str(blk["id"])] = pt_in
@@ -716,18 +732,21 @@ def build_audit(session_id: str, sessions_root: Path) -> dict[str, Any]:
                 if isinstance(res0.get("launchResolvedExtensions"), dict) and len(ext_snapshots) < 5:
                     ext_snapshots.append({"agent": res0.get("agent"), "resolved": res0["launchResolvedExtensions"]})
                 if run_id:
+                    dispatch = parent_dispatch_by_id.get(str(msg.get("toolCallId") or ""), {})
+                    dispatch_args = dispatch.get("args") if isinstance(dispatch.get("args"), dict) else {}
                     parent_logged_tokens = usage_tokens(res0.get("usage"))
                     if parent_logged_tokens is None:
                         parent_logged_tokens = usage_tokens(msg.get("usage"))
+                    prior_meta = run_meta_from_parent.get(run_id, {})
                     run_meta_from_parent[run_id] = {
-                        "agent": res0.get("agent") or (details.get("mission") or {}).get("agent"),
-                        "sessionName": res0.get("sessionName"),
+                        "agent": res0.get("agent") or (details.get("mission") or {}).get("agent") or dispatch.get("agent") or dispatch_args.get("agent") or prior_meta.get("agent"),
+                        "sessionName": res0.get("sessionName") or dispatch.get("sessionName") or dispatch_args.get("sessionName") or prior_meta.get("sessionName"),
                         "missionId": details.get("missionId"),
                         "exitCode": res0.get("exitCode"),
-                        "detached": bool(res0.get("detached")),
+                        "detached": bool(res0.get("detached") or details.get("asyncId")),
                         "detachedReason": res0.get("detachedReason"),
                         "contextMode": res0.get("context") or details.get("context"),
-                        "parentLoggedTokens": parent_logged_tokens,
+                        "parentLoggedTokens": parent_logged_tokens if parent_logged_tokens is not None else prior_meta.get("parentLoggedTokens"),
                     }
                 timeline.append(
                     {
