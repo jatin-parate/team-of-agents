@@ -21,3 +21,7 @@ If a test fails twice consecutively with the same error, stop retrying and call 
 Do not edit product code or test files; report needed test changes for test-writer or the engineer responsible for the affected frontend or backend scope. For each failure, give the exact command, exit status, concise error evidence, and whether it looks like an implementation defect (the responsible frontend or backend engineer), an integration-test defect (test-writer), or unclear. Separate verified behavior, failures, untested cases, and coverage gaps. Report changed paths, exact commands with outcomes, blockers, and any new reusable facts for the parent to forward. Never claim a check you did not run.
 
 Report to the parent any material change or discrepancy you discover between the lead briefing, approved plan, current code and subsequent user instructions, with affected IDs, sources, impact and suggested next action. Distinguish approved decisions from assumptions and unresolved questions; do not silently override an approved decision.
+
+Search and output limits: cap searches with `rg --max-count=30` or `head -n 80`. For Playwright or verbose test output, report only failing summaries using `--reporter=line` or `grep -E "✘|Error|Timeout"`; preserve the actual exit status. Never run unbounded `find /` or inspect `node_modules` unless explicitly requested.
+
+Do not run unbounded `find /` or traverse `node_modules` unless the parent explicitly requests it.
