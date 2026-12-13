@@ -1,5 +1,7 @@
 // Pi extension. Only the lead session is guarded; specialist processes are not.
-import { resolve } from "node:path";
+import { isAbsolute, relative, resolve, sep } from "node:path";
+import { lstatSync, realpathSync } from "node:fs";
+import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const LIMIT = 85_000;
@@ -12,8 +14,29 @@ const SKILL_PATHS = new Map(SKILLS.map((name) => [
 const PLAYBOOK_PATH = fileURLToPath(new URL("../skills/tech-lead-orchestrator/references/orchestration-playbook.md", import.meta.url));
 const LEAD_PROMPT = /^<skill name="(tech-lead-orchestrator|tech-lead-planner)" location="([^"\r\n]+)">\n/;
 const DELEGATION_TOOLS = new Set(["subagent", "subagent_supervisor"]);
+const LEAD_TOOLS = new Set(["read", "subagent", "subagent_supervisor"]);
+const MAX_LEAD_READ_LINES = 200;
+const LEAD_MODE_MARKER = "[HARNESS:team-of-agents mode=lead]";
+const LEAD_MODE_INSTRUCTIONS = `${LEAD_MODE_MARKER}\nYou coordinate specialist agents. Available tools are limited to bounded read and subagent dispatch. Do not execute commands or edit/write files. You may inspect plans, diffs, context maps, and specifically targeted source files inside the workspace; every read must include a limit from 1 to ${MAX_LEAD_READ_LINES} lines. Keep discovery and all changes delegated.`;
+function isWithin(root, candidate) {
+  const rel = relative(root, candidate);
+  return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
+}
+
+function isExistingContextMapWrite(path, cwd) {
+  if (path === null) return false;
+  const rel = relative(resolve(cwd, ".pi"), path);
+  if (!/^context-map-[^/\\]+\.md$/.test(rel)) return false;
+  try {
+    const stat = lstatSync(path);
+    return stat.isFile() || stat.isSymbolicLink();
+  } catch {
+    return false;
+  }
+}
 const COMPACTION_INSTRUCTIONS = [
-  "Preserve the goal, scope and repositories; every in-scope requirement ID, description and acceptance criterion;",
+  "Preserve the task metadata block exactly: repo_root, branch, commit_hook_format, and lint_cmd;",
+  "preserve the goal, scope and repositories; every in-scope requirement ID, description and acceptance criterion;",
   "every authorized task, dependency, owner and status; approved decisions with sources, assumptions, questions,",
   "blockers, verification expectations and results, context-map and durable checkpoint paths, coverage manifest",
   "and source version, missing pages, and next action. Preserve changes newer than the checkpoint explicitly.",
@@ -30,8 +53,21 @@ export default function orchestratorGuard(pi) {
   let active = false;
   let compacting = false;
   let attemptedAt = null;
+  let previousTools = null;
+
+  function restrictLeadTools() {
+    const available = new Set(pi.getAllTools().map((tool) => tool.name));
+    pi.setActiveTools([...LEAD_TOOLS].filter((name) => available.has(name)));
+  }
 
   function setActive(value, ctx) {
+    if (value) {
+      if (!active) previousTools = pi.getActiveTools();
+      restrictLeadTools();
+    } else if (active && previousTools !== null) {
+      pi.setActiveTools(previousTools);
+      previousTools = null;
+    }
     if (active === value) return;
     active = value;
     pi.appendEntry(STATE, { active });
@@ -74,9 +110,11 @@ export default function orchestratorGuard(pi) {
   pi.on("session_start", (_event, ctx) => {
     const prior = ctx.sessionManager.getBranch().findLast((entry) =>
       entry.type === "custom" && entry.customType === STATE);
-    active = prior?.data?.active === true;
+    const wasActive = prior?.data?.active === true;
+    active = false;
     compacting = false;
     attemptedAt = null;
+    setActive(wasActive, ctx);
     compactIfNeeded(ctx, false);
   });
 
@@ -86,18 +124,54 @@ export default function orchestratorGuard(pi) {
     if (match && SKILL_PATHS.get(resolve(ctx.cwd, match[2])) === match[1]) {
       setActive(true, ctx);
     }
+    if (active && typeof event.systemPrompt === "string" && !event.systemPrompt.includes(LEAD_MODE_MARKER)) {
+      return { systemPrompt: `${event.systemPrompt}\n\n${LEAD_MODE_INSTRUCTIONS}` };
+    }
   });
 
   pi.on("tool_call", (event, ctx) => {
-    const path = event.toolName === "read" && typeof event.input?.path === "string"
-      ? resolve(ctx.cwd, event.input.path) : null;
+    const toolPath = typeof event.input?.path === "string" ? resolve(ctx.cwd, event.input.path) : null;
+    if (event.toolName === "write" && isExistingContextMapWrite(toolPath, ctx.cwd)) {
+      return {
+        block: true,
+        reason: "[HARNESS:team-of-agents rule=context-map-preserve] This context map already exists. Use the native edit tool to update only the assigned section; do not overwrite earlier sections.",
+      };
+    }
+
+    const path = event.toolName === "read" ? toolPath : null;
     const skill = path === null ? undefined : SKILL_PATHS.get(path);
     if (LEADS.has(skill)) setActive(true, ctx);
-    if (!active || DELEGATION_TOOLS.has(event.toolName) || skill || path === PLAYBOOK_PATH) return;
+    if (active && event.toolName === "read") {
+      const { offset, limit } = event.input ?? {};
+      if (!Number.isInteger(limit) || limit < 1 || limit > MAX_LEAD_READ_LINES) {
+        return {
+          block: true,
+          reason: `[HARNESS:team-of-agents mode=lead rule=bounded-read] Read calls require an explicit limit from 1 to ${MAX_LEAD_READ_LINES} lines. Retry with a bounded offset/limit window.`,
+        };
+      }
+      if (offset !== undefined && (!Number.isInteger(offset) || offset < 1)) {
+        return {
+          block: true,
+          reason: "[HARNESS:team-of-agents mode=lead rule=bounded-read] Offset must be a positive line number. Retry with a valid offset and a limit of at most 200.",
+        };
+      }
+    }
+    const allowedLeadRead = active && path !== null && (() => {
+      try {
+        const workspacePath = realpathSync(ctx.cwd);
+        const target = realpathSync(path);
+        const rel = relative(workspacePath, target);
+        const excluded = rel.split(sep).some((part) => part === ".git" || part === "node_modules" || part === ".aws" || part === ".codex" || part.startsWith(".env"));
+        return isWithin(workspacePath, target) && !excluded;
+      } catch {
+        return false;
+      }
+    })();
+    if (!active || DELEGATION_TOOLS.has(event.toolName) || skill || path === PLAYBOOK_PATH || allowedLeadRead) return;
     // Block before execution, not after stdout may have reached the model or session.
     return {
       block: true,
-      reason: "Team of Agents lead is delegation-only. Route repository discovery to code-explorer, or authorized test-data inspection to backend-dev-tester. Do not retry through another direct tool; delegate to the assigned specialist.",
+      reason: "[HARNESS:team-of-agents mode=lead rule=tool-boundary] Lead mode allows bounded workspace reads and subagent dispatch only. Product edits and command execution remain delegated. Do not retry through another direct tool.",
     };
   });
 
