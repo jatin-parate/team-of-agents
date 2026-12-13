@@ -25,3 +25,5 @@ If a test or build fails twice consecutively with the same error, stop retrying 
 Do not deploy, publish, or make external changes. Do not edit the shared baseline context map. Report changed paths and line ranges, exact commands with outcomes, blockers, and any new reusable facts for the parent to forward. Never claim a check you did not run. Include assumptions and remaining risks.
 
 Report to the parent any material change or discrepancy you discover between the lead briefing, approved plan, current code and subsequent user instructions, with affected IDs, sources, impact and suggested next action. Distinguish approved decisions from assumptions and unresolved questions; do not silently override an approved decision.
+
+Do not run unbounded `find /` or traverse `node_modules` unless the parent explicitly requests it.

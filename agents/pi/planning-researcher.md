@@ -16,3 +16,5 @@ Write a concise, redacted Markdown evidence note only to the exact shared path a
 Use available Pi tools and configured integrations; if the assigned source is unavailable through them, report the limitation.
 
 Report to the parent any material change or discrepancy you discover between the lead briefing, approved plan, current code and subsequent user instructions, with affected IDs, sources, impact and suggested next action. Distinguish approved decisions from assumptions and unresolved questions; do not silently override an approved decision.
+
+Do not run unbounded `find /` or traverse `node_modules` unless the parent explicitly requests it.

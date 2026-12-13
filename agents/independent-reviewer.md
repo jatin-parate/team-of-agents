@@ -22,3 +22,5 @@ If the parent names a base branch, assess whether changes in the assigned in-sco
 List actionable correctness and security findings first, by severity, each with severity, file and line, failure scenario, and why it matters. Then report separately any minimal-diff recommendations (file and lines, why unnecessary, proposed reduction, behavior and tests to preserve). If there is nothing to report, say so and note review limits. Include new reusable facts or context conflicts. Never claim a check you did not run.
 
 Report to the parent any material change or discrepancy you discover between the lead briefing, approved plan, current code and subsequent user instructions, with affected IDs, sources, impact and suggested next action. Distinguish approved decisions from assumptions and unresolved questions; do not silently override an approved decision.
+
+Do not run unbounded `find /` or traverse `node_modules` unless the parent explicitly requests it.

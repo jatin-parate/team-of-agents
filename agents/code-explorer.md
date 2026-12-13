@@ -43,3 +43,7 @@ Suggested package skeleton; omit sections that have nothing to report:
 ### Dependencies
 ### Open Questions
 ```
+
+Search and output limits: cap searches with `rg --max-count=30` or `head -n 80`. For Playwright or verbose test output, report only failing summaries using `--reporter=line` or `grep -E "✘|Error|Timeout"`; preserve the actual exit status. Never run unbounded `find /` or inspect `node_modules` unless explicitly requested.
+
+Do not run unbounded `find /` or traverse `node_modules` unless the parent explicitly requests it.

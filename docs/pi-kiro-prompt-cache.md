@@ -18,3 +18,11 @@ KIRO_PROVIDER_0123_BUNDLE="$scratch/package/dist/index.js" node --test tests/kir
 The checksum-pinned test executes small excerpts of the published builder offline for two different user suffixes under Sonnet and Haiku model IDs. It checks the supplied system/agent prompt prefix and ordered tool names in the serialized first-turn request. It does not exercise OAuth, history repair, multi-turn service behavior, or provider-side cache accounting. An updated provider version requires a new source audit and fixture.
 
 The supplied audit states that 27 tester runs included one referenced run with a 94.57% cache hit rate and many Sonnet runs at zero; this comparison was not independently rerun. Code-level prefix stability is not a measurement of hit rate, quota, or savings.
+
+## Existing token accounting in the current upstream packages
+
+A source check of `mikeyobrien/pi-provider-kiro` v0.12.3 found that `MetadataEvent.tokenUsage` is already mapped into Pi usage: `uncachedInputTokens` becomes uncached input, `cacheReadInputTokens` becomes `cacheRead`, and `cacheWriteInputTokens` becomes `cacheWrite`. `totalTokens` is preferred when present. The provider's event parser uses Kiro's camelCase field names; no matching snake_case header fields were found in the inspected stream contract. When wire cache counters are absent, the provider can optionally estimate repeated prompt tokens and marks those estimates with `cacheEstimated`.
+
+A source check of `pi-subagents` v0.90.0 found that completed foreground runs return aggregate child usage to the caller, including input, output, cache-read, and cache-write tokens. The checked source does not define a `parentLoggedTokens` field. The uploaded local audit script is now included as `scripts/pi_audit.py`; it derives `parentLoggedTokens` from the returned child usage counters and accepts both Pi-normalized and common snake_case cache fields.
+
+References: [Kiro event parser](https://github.com/mikeyobrien/pi-provider-kiro/blob/main/src/event-parser.ts), [provider stream accounting](https://github.com/mikeyobrien/pi-provider-kiro/blob/main/src/stream.ts), and [pi-subagents aggregate usage](https://github.com/nicobailon/pi-subagents/blob/main/src/runs/foreground/subagent-executor.ts).

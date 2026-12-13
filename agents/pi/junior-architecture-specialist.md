@@ -18,3 +18,5 @@ For an in-scope frontend, describe each relevant user journey and entry point, d
 Keep the note focused, about 150 lines maximum; reference sources rather than reproducing content. Return the note path and a concise summary of recommendation, consequential decisions, evidence gaps and blockers. The note is a proposal for the planning lead and writer, not a final product or an implementation assignment.
 
 Report to the parent any material change or discrepancy you discover between the lead briefing, approved plan, current code and subsequent user instructions, with affected IDs, sources, impact and suggested next action. Distinguish approved decisions from assumptions and unresolved questions; do not silently override an approved decision.
+
+Do not run unbounded `find /` or traverse `node_modules` unless the parent explicitly requests it.

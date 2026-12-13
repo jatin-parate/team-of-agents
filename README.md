@@ -118,6 +118,12 @@ Run it with the parent JSONL path and the directory that contains its child run 
 pi-assistant-telemetry /path/to/parent-session.jsonl /path/to/parent-session-directory
 ```
 
+For a compact parent-plus-child audit, run `scripts/pi_audit.py` with a Pi session ID or prefix. It reads the Pi session directory by default, includes child `run-*` transcripts, and writes a JSON report to stdout unless `-o` is supplied. For another session root, pass `--sessions-dir`.
+
+```sh
+python3 "$TEAM_OF_AGENTS_DIR/scripts/pi_audit.py" <session-id-or-prefix> --sessions-dir "$HOME/.pi/agent/sessions" -o audit.json
+```
+
 ## Install the plugin
 
 From the cloned repository, add its marketplace and install the plugin:
@@ -153,7 +159,7 @@ See [`AGENTS.md`](AGENTS.md) for repository-specific guidance and validation ste
 - `.claude-plugin/`: Claude Code plugin and marketplace manifests.
 - `hooks/`: Claude Code plugin lifecycle hooks.
 - `package.json`: Pi package manifest, exposing the skills directory.
-- `scripts/`: Claude hook and local Pi telemetry helpers.
+- `scripts/`: Claude hook, Pi assistant event combiner, and Pi session audit helper.
 - `skills/`: skills bundled into the plugin.
 - `agents/`: companion Codex TOML and Claude Code Markdown agent definitions.
 - `agents/pi/`: Pi-specific subagent profiles.
