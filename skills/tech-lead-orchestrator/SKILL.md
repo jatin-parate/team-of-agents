@@ -42,7 +42,7 @@ For E2E QA, archive unused `patch-upgrade` and `php-nest-migration` skills outsi
 - Require the context map header `repo_root`, `branch`, `commit_hook_format`, and `lint_cmd`. Include the resolved `Workdir: <repo_root>` in every delegated prompt. Keep project-specific values out of reusable profiles.
 - Before dispatching a Sonnet engineer, confirm the map covers relevant ORM/model lifecycle hooks (such as `beforeSave`) and Git hooks (such as pre-commit or commit-msg). If none apply, ask code-explorer to record what it checked.
 - Keep one implementation item active. Require TDD, independent review, and relevant QA before marking it done. Ask agents for concise replies and artifact paths when evidence needs detail.
-- In Pi, use one `subagent` call per message. Parallel tasks go inside an `args` object. Resume related work with the newest returned run ID and replace the stored ID after every resume.
+- In Pi, use one `subagent` call per message. Use `async: false` for single blocking discovery or lookup tasks; use async detachment for parallel fan-out or when an extension-dependent researcher requires it. Parallel tasks go inside an `args` object. Resume related work with the newest returned run ID and replace the stored ID after every resume.
 - The lead never runs commands or edits files. Treat `[HARNESS:team-of-agents ...]` rejection reasons as enforcement boundaries and delegate the action.
 
 Pi parallel dispatch and resume shape:

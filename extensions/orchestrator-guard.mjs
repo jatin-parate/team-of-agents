@@ -2,6 +2,7 @@
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { lstatSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { homedir } from "node:os";
 
 const LIMIT = 85_000;
 const STATE = "team-of-agents:orchestrator-guard";
@@ -16,7 +17,7 @@ const DELEGATION_TOOLS = new Set(["subagent"]);
 const LEAD_TOOLS = new Set(["read", "subagent"]);
 const MAX_LEAD_READ_LINES = 200;
 const LEAD_MODE_MARKER = "[HARNESS:team-of-agents mode=lead]";
-const LEAD_MODE_INSTRUCTIONS = `${LEAD_MODE_MARKER}\nYou coordinate specialist agents. Available tools are limited to bounded read and subagent dispatch. Do not execute commands or edit/write files. You may inspect plans, diffs, context maps, and specifically targeted source files inside the workspace; every read must include a limit from 1 to ${MAX_LEAD_READ_LINES} lines. Delegate broad discovery and all changes.`;
+const LEAD_MODE_INSTRUCTIONS = `${LEAD_MODE_MARKER}\nYou coordinate specialist agents. Available tools are limited to bounded read and subagent dispatch. Do not execute commands or edit/write files. You may inspect plans, diffs, context maps, and specifically targeted source files inside the workspace, and Pi session subagent artifacts; every read must include a limit from 1 to ${MAX_LEAD_READ_LINES} lines. Delegate broad discovery and all changes.`;
 function isWithin(root, candidate) {
   const rel = relative(root, candidate);
   return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
@@ -163,6 +164,12 @@ export default function orchestratorGuard(pi) {
       try {
         const workspacePath = realpathSync(ctx.cwd);
         const target = realpathSync(path);
+        const sessionsPath = resolve(homedir(), ".pi/agent/sessions");
+        if (isWithin(sessionsPath, path)) {
+          const canonicalSessions = realpathSync(sessionsPath);
+          const parts = relative(canonicalSessions, target).split(sep);
+          if (isWithin(canonicalSessions, target) && parts.length >= 3 && parts.slice(1, -1).includes("subagent-artifacts")) return true;
+        }
         const rel = relative(workspacePath, target);
         const excluded = rel.split(sep).some((part) => part === ".git" || part === "node_modules" || part === ".aws" || part === ".codex" || part.startsWith(".env"));
         return isWithin(workspacePath, target) && !excluded;
@@ -174,7 +181,7 @@ export default function orchestratorGuard(pi) {
     // Block before execution, not after stdout may have reached the model or session.
     return {
       block: true,
-      reason: "[HARNESS:team-of-agents mode=lead rule=tool-boundary] Lead mode allows bounded workspace reads and subagent dispatch only. Product edits and command execution remain delegated. Do not retry through another direct tool.",
+      reason: "[HARNESS:team-of-agents mode=lead rule=tool-boundary] Lead mode allows bounded workspace and Pi session artifact reads and subagent dispatch only. Product edits and command execution remain delegated. Do not retry through another direct tool.",
     };
   });
 

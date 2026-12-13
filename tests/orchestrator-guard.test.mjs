@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import extension from "../extensions/orchestrator-guard.mjs";
 
 const playbook = fileURLToPath(new URL("../skills/tech-lead-orchestrator/references/orchestration-playbook.md", import.meta.url));
@@ -9,8 +12,9 @@ const skill = (name) => fileURLToPath(new URL(`../skills/${name}/SKILL.md`, impo
 function harness(branch = []) {
   const hooks = new Map(), commands = new Map(), compactions = [], notices = [];
   let tokens;
+  let activeTools = ["read", "bash", "codemode", "subagent"];
   const ctx = {
-    cwd: "/test-project",
+    cwd: process.cwd(),
     hasUI: true,
     ui: { notify: (message) => notices.push(message) },
     sessionManager: { getBranch: () => branch },
@@ -21,6 +25,9 @@ function harness(branch = []) {
     on: (name, handler) => hooks.set(name, handler),
     registerCommand: (name, command) => commands.set(name, command),
     appendEntry: (customType, data) => branch.push({ type: "custom", customType, data }),
+    getActiveTools: () => [...activeTools],
+    getAllTools: () => ["read", "bash", "codemode", "subagent"].map((name) => ({ name })),
+    setActiveTools: (tools) => { activeTools = tools; },
   };
   extension(pi);
   const fire = (name, event = {}) => hooks.get(name)(event, ctx);
@@ -53,16 +60,17 @@ test("trusted lead skill activates delegation-only tooling before commands run",
   for (const name of ["bash", "powershell", "grep", "db_query", "write", "read"]) {
     assert.equal(h.call(name)?.block, true, name);
   }
-  for (const name of ["subagent", "subagent_supervisor"]) assert.equal(h.call(name), undefined);
-  assert.equal(h.call("read", { path: skill("setup-pi-agents") }), undefined);
-  assert.equal(h.call("read", { path: playbook }), undefined);
+  assert.equal(h.call("subagent"), undefined);
+  assert.equal(h.call("subagent_supervisor")?.block, true);
+  assert.equal(h.call("read", { path: skill("setup-pi-agents"), limit: 200 }), undefined);
+  assert.equal(h.call("read", { path: playbook, limit: 200 }), undefined);
   assert.equal(h.call("read", { path: "/test-project/skills/tech-lead-orchestrator/references/orchestration-playbook.md" })?.block, true);
   assert.equal(h.call("write", { path: playbook })?.block, true);
 });
 
 test("reading the installed planner activates guard; resume restores it until disabled", async () => {
   const h = harness();
-  assert.equal(h.call("read", { path: skill("tech-lead-planner") }), undefined);
+  assert.equal(h.call("read", { path: skill("tech-lead-planner"), limit: 200 }), undefined);
   assert.equal(h.call("bash")?.block, true);
   const resumed = harness(h.branch);
   resumed.fire("session_start");
@@ -72,6 +80,30 @@ test("reading the installed planner activates guard; resume restores it until di
   const later = harness(h.branch);
   later.fire("session_start");
   assert.equal(later.call("bash"), undefined);
+});
+
+test("lead reads bounded session artifacts without allowing session files or symlink escapes", () => {
+  const home = mkdtempSync(join(tmpdir(), "lead-artifacts-"));
+  const oldHome = process.env.HOME;
+  try {
+    process.env.HOME = home;
+    const session = join(home, ".pi/agent/sessions/project/run");
+    const artifacts = join(session, "subagent-artifacts");
+    mkdirSync(artifacts, { recursive: true });
+    const artifact = join(artifacts, "output.md"), outside = join(home, "secret.md");
+    writeFileSync(artifact, "result");
+    writeFileSync(outside, "secret");
+    symlinkSync(outside, join(artifacts, "escape.md"));
+    const h = harness();
+    h.activate();
+    assert.equal(h.call("read", { path: artifact, limit: 200 }), undefined);
+    assert.equal(h.call("read", { path: artifact, limit: 201 })?.block, true);
+    assert.equal(h.call("read", { path: outside, limit: 1 })?.block, true);
+    assert.equal(h.call("read", { path: join(artifacts, "escape.md"), limit: 1 })?.block, true);
+  } finally {
+    process.env.HOME = oldHome;
+    rmSync(home, { recursive: true, force: true });
+  }
 });
 
 test("at 85K, compact once during a tool loop and preserve reconciliation instructions", () => {
