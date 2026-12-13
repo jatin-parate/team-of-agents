@@ -3,6 +3,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import extension from "../extensions/orchestrator-guard.mjs";
 
+const playbook = fileURLToPath(new URL("../skills/tech-lead-orchestrator/references/orchestration-playbook.md", import.meta.url));
 const skill = (name) => fileURLToPath(new URL(`../skills/${name}/SKILL.md`, import.meta.url));
 
 function harness(branch = []) {
@@ -54,6 +55,9 @@ test("trusted lead skill activates delegation-only tooling before commands run",
   }
   for (const name of ["subagent", "subagent_supervisor"]) assert.equal(h.call(name), undefined);
   assert.equal(h.call("read", { path: skill("setup-pi-agents") }), undefined);
+  assert.equal(h.call("read", { path: playbook }), undefined);
+  assert.equal(h.call("read", { path: "/test-project/skills/tech-lead-orchestrator/references/orchestration-playbook.md" })?.block, true);
+  assert.equal(h.call("write", { path: playbook })?.block, true);
 });
 
 test("reading the installed planner activates guard; resume restores it until disabled", async () => {
@@ -80,6 +84,8 @@ test("at 85K, compact once during a tool loop and preserve reconciliation instru
   h.fire("turn_end", { toolResults: [{}] });
   h.fire("agent_settled", { aborted: true });
   assert.equal(h.compactions.length, 1);
+  assert.match(h.compactions[0].customInstructions, /requirement ID, description and acceptance criterion/);
+  assert.match(h.compactions[0].customInstructions, /changes newer than the checkpoint/);
   assert.match(h.compactions[0].customInstructions, /coverage manifest.*fresh code-explorer briefing/);
   h.compactions[0].onComplete();
   assert.match(h.notices.at(-1), /interrupted run was not replayed/);

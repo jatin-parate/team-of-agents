@@ -9,13 +9,16 @@ const LEADS = new Set(SKILLS.slice(0, 2));
 const SKILL_PATHS = new Map(SKILLS.map((name) => [
   fileURLToPath(new URL(`../skills/${name}/SKILL.md`, import.meta.url)), name,
 ]));
+const PLAYBOOK_PATH = fileURLToPath(new URL("../skills/tech-lead-orchestrator/references/orchestration-playbook.md", import.meta.url));
 const LEAD_PROMPT = /^<skill name="(tech-lead-orchestrator|tech-lead-planner)" location="([^"\r\n]+)">\n/;
 const DELEGATION_TOOLS = new Set(["subagent", "subagent_supervisor"]);
 const COMPACTION_INSTRUCTIONS = [
-  "Preserve the authorized task and requirement IDs, owners, statuses, approval sources, assumptions,",
-  "blockers, review/QA and exact checks, context-map and durable checkpoint paths, coverage manifest",
-  "and source version, missing pages, and the next action. Do not turn unresolved work into completed work.",
-  "After compaction, use a fresh code-explorer briefing and reconcile coverage before dependent dispatches;",
+  "Preserve the goal, scope and repositories; every in-scope requirement ID, description and acceptance criterion;",
+  "every authorized task, dependency, owner and status; approved decisions with sources, assumptions, questions,",
+  "blockers, verification expectations and results, context-map and durable checkpoint paths, coverage manifest",
+  "and source version, missing pages, and next action. Preserve changes newer than the checkpoint explicitly.",
+  "After compaction, delegate a writer to reconcile any newer preserved facts into the checkpoint in bounded stages,",
+  "then use a fresh code-explorer briefing and reconcile coverage before dependent dispatches;",
   "if a complete working view cannot be recovered from authorized durable evidence, report the blocker.",
 ].join(" ");
 
@@ -90,7 +93,7 @@ export default function orchestratorGuard(pi) {
       ? resolve(ctx.cwd, event.input.path) : null;
     const skill = path === null ? undefined : SKILL_PATHS.get(path);
     if (LEADS.has(skill)) setActive(true, ctx);
-    if (!active || DELEGATION_TOOLS.has(event.toolName) || skill) return;
+    if (!active || DELEGATION_TOOLS.has(event.toolName) || skill || path === PLAYBOOK_PATH) return;
     // Block before execution, not after stdout may have reached the model or session.
     return {
       block: true,

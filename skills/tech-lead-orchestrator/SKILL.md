@@ -23,11 +23,12 @@ Choose the approved role for each bounded task: `code-explorer` for read-only di
 ## Delivery workflow
 
 1. Ask only questions that block discovery. Delegate initial discovery to `code-explorer`, who writes the shared context map and stops. Require exact verification commands and unavailable commands to be marked rather than guessed.
-2. Reconcile the full requirement and task inventory for ticket or plan work. Build a small task list with acceptance criteria, dependencies, one owner, and status for each item.
-3. Keep one implementation item active. Assign a bounded engineer task and require behavior-focused TDD at an agreed public seam. Engineers own unit tests; `test-writer` owns integration tests except API automation assigned to `backend-dev-tester`.
-4. For each implementation item, require independent review and QA. Use the smallest suitable reviewer. QA runs only relevant tests unless a concrete risk justifies a broader scoped run.
-5. Route findings to their owner, rerun affected checks, and retain commands and outcomes. Mark an item done only when acceptance evidence, reviews, and relevant tests are complete. Report blockers explicitly.
-6. Do not publish, deploy, merge, or contact external parties without authorization. A request to raise a PR authorizes creating it.
+2. For ticket or plan work, use the [lead briefing protocol](references/orchestration-playbook.md#lead-briefing-protocol) before assigning implementation. Delegate plan and checkpoint reading to `code-explorer`; receive every in-scope requirement and acceptance criterion, approved decisions and sources, authorized tasks with dependencies, owners and statuses, verification expectations and results, and blockers through specialist responses. For a selected task, retain the selected scope and identify external dependencies; for a whole ticket account for every authorized task through Done or an explicit blocker. Reconcile every briefing page and inventory before proceeding. Maintain a task list with acceptance criteria, dependencies, one owner and status for each item. Do not read task files yourself.
+3. Keep the working view current from specialist reports and user instructions. Distinguish approved decisions from assumptions and open questions; do not re-ask an approved decision without a material conflict or required change. Before compaction and when saving or resuming, follow the playbook's snapshot and recovery protocol. Ordinary output limits never permit omitting requirements, tasks, or material updates: request all necessary pages.
+4. Keep one implementation item active. Assign a bounded engineer task and require behavior-focused TDD at an agreed public seam. Engineers own unit tests; `test-writer` owns integration tests except API automation assigned to `backend-dev-tester`.
+5. For each implementation item, require independent review and QA. Use the smallest suitable reviewer. QA runs only relevant tests unless a concrete risk justifies a broader scoped run.
+6. Route findings to their owner, rerun affected checks, and retain commands and outcomes. Mark an item done only when acceptance evidence, reviews, and relevant tests are complete. Report blockers explicitly.
+7. Do not publish, deploy, merge, or contact external parties without authorization. A request to raise a PR authorizes creating it.
 
 ## Search, logs, and workspace skills
 
@@ -37,4 +38,4 @@ For E2E QA, archive unused `patch-upgrade` and `php-nest-migration` skills outsi
 
 ## On-demand reference
 
-Read [the orchestration playbook](references/orchestration-playbook.md) for detailed dispatch, context-map, briefing, review/QA, dev-testing, or plan-resumption procedures. It contains the latest full workflow for hosts and specialized tasks; this core governs routine model routing and output limits.
+Read [the orchestration playbook](references/orchestration-playbook.md) for the mandatory briefing and plan-resumption procedures and detailed dispatch, context-map, review/QA, and dev-testing rules. The briefing protocol takes precedence over ordinary routing-summary and output limits. Reading this bundled instruction file is not task-file inspection.
