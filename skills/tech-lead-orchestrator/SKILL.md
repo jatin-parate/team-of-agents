@@ -38,7 +38,7 @@ For E2E QA, archive unused `patch-upgrade` and `php-nest-migration` skills outsi
 
 ## Lead checklist
 
-- Read only task-relevant files, plans, diffs, and context artifacts. In Pi, every read must include `limit: 1..200`; inspect no more than 200 lines per call. Do not directly read `.env`, secrets, `.git`, or `node_modules`. Delegate broad search and discovery.
+- Read only task-relevant files, plans, diffs, and context artifacts. Every host must use offset/limit reads and inspect no more than 200 lines per call when supported; the Pi guard enforces the limit. Do not directly read `.env`, secrets, `.git`, or `node_modules`. Delegate broad search and discovery.
 - Require the context map header `repo_root`, `branch`, `commit_hook_format`, and `lint_cmd`. Include the resolved `Workdir: <repo_root>` in every delegated prompt. Keep project-specific values out of reusable profiles.
 - Before dispatching a Sonnet engineer, confirm the map covers relevant ORM/model lifecycle hooks (such as `beforeSave`) and Git hooks (such as pre-commit or commit-msg). If none apply, ask code-explorer to record what it checked.
 - Keep one implementation item active. Require TDD, independent review, and relevant QA before marking it done. Ask agents for concise replies and artifact paths when evidence needs detail.

@@ -1,7 +1,6 @@
 // Pi extension. Only the lead session is guarded; specialist processes are not.
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { lstatSync, realpathSync } from "node:fs";
-import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const LIMIT = 85_000;
@@ -13,11 +12,11 @@ const SKILL_PATHS = new Map(SKILLS.map((name) => [
 ]));
 const PLAYBOOK_PATH = fileURLToPath(new URL("../skills/tech-lead-orchestrator/references/orchestration-playbook.md", import.meta.url));
 const LEAD_PROMPT = /^<skill name="(tech-lead-orchestrator|tech-lead-planner)" location="([^"\r\n]+)">\n/;
-const DELEGATION_TOOLS = new Set(["subagent", "subagent_supervisor"]);
-const LEAD_TOOLS = new Set(["read", "subagent", "subagent_supervisor"]);
+const DELEGATION_TOOLS = new Set(["subagent"]);
+const LEAD_TOOLS = new Set(["read", "subagent"]);
 const MAX_LEAD_READ_LINES = 200;
 const LEAD_MODE_MARKER = "[HARNESS:team-of-agents mode=lead]";
-const LEAD_MODE_INSTRUCTIONS = `${LEAD_MODE_MARKER}\nYou coordinate specialist agents. Available tools are limited to bounded read and subagent dispatch. Do not execute commands or edit/write files. You may inspect plans, diffs, context maps, and specifically targeted source files inside the workspace; every read must include a limit from 1 to ${MAX_LEAD_READ_LINES} lines. Keep discovery and all changes delegated.`;
+const LEAD_MODE_INSTRUCTIONS = `${LEAD_MODE_MARKER}\nYou coordinate specialist agents. Available tools are limited to bounded read and subagent dispatch. Do not execute commands or edit/write files. You may inspect plans, diffs, context maps, and specifically targeted source files inside the workspace; every read must include a limit from 1 to ${MAX_LEAD_READ_LINES} lines. Delegate broad discovery and all changes.`;
 function isWithin(root, candidate) {
   const rel = relative(root, candidate);
   return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
@@ -124,8 +123,12 @@ export default function orchestratorGuard(pi) {
     if (match && SKILL_PATHS.get(resolve(ctx.cwd, match[2])) === match[1]) {
       setActive(true, ctx);
     }
-    if (active && typeof event.systemPrompt === "string" && !event.systemPrompt.includes(LEAD_MODE_MARKER)) {
-      return { systemPrompt: `${event.systemPrompt}\n\n${LEAD_MODE_INSTRUCTIONS}` };
+    if (active && event.systemPromptOptions) {
+      const options = event.systemPromptOptions;
+      options.selectedTools = pi.getActiveTools();
+      if (!options.appendSystemPrompt?.includes(LEAD_MODE_MARKER)) {
+        options.appendSystemPrompt = [options.appendSystemPrompt, LEAD_MODE_INSTRUCTIONS].filter(Boolean).join("\n\n");
+      }
     }
   });
 
