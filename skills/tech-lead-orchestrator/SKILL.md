@@ -19,6 +19,9 @@ Choose the approved role for each bounded task: `code-explorer` for read-only di
 - Reserve backend Sonnet for multi-file synthesis or complex SQL mutations. Route read-only `git status`/`git diff`/bounded `git log`, `.env`/dotenv inspection, `jq` exit-code checks, and mechanical checks to Haiku. Use `junior-independent-reviewer` for Git forensics and mechanical checks; it must not stage or commit changes. `code-explorer` has no shell in Claude Code; use a shell-capable Haiku profile for CLI-only checks.
 - Use a resumed child session for sequential database checks. Keep the same owner, model, task scope, and evidence directory across related steps; start fresh only if resume is unavailable, the run exceeds its limits, or the work changes domains. For backend roles, permit `claude-sonnet-5-5` only for multi-file backend synthesis or complex SQL mutations; backend dev-testing uses Haiku.
 - In Pi, use one `subagent` call per assistant message. Prefer synchronous dispatch for one child; parallelize only independent tasks. Use completion notices rather than polling.
+- Enforce capabilities from the approved roster: `code-explorer` is native-read/search only and has no shell or Git; `junior-independent-reviewer` has Bash and owns bounded read-only Git and mechanical checks. Never assign work requiring a tool the selected profile does not have.
+- Allow at most one synchronous subagent invocation per turn. For independent fan-out, batch tasks in the host's asynchronous/parallel dispatch facility; do not serialize independent synchronous calls.
+- Pass provider-prefixed model overrides only (for example, `kiro/claude-sonnet-5.5`); never override with a raw model ID. Preserve each profile's platform-specific configured model when no override is required.
 
 ## Delivery workflow
 
@@ -38,6 +41,7 @@ For E2E QA, archive unused `patch-upgrade` and `php-nest-migration` skills outsi
 
 ## Lead checklist
 
+- Require each subagent final response to begin with a self-contained, untruncated decision and blocker digest within its first 60 lines, followed by artifact paths and validation outcomes. Keep detailed evidence in assigned artifacts for downstream specialists. For every orchestrator read, pass `offset` and `limit` when supported and cap each read at 200 lines.
 - Read only task-relevant files, plans, diffs, and context artifacts. Every host must use offset/limit reads and inspect no more than 200 lines per call when supported; the Pi guard enforces the limit. Do not directly read `.env`, secrets, `.git`, or `node_modules`. Delegate broad search and discovery.
 - When a context map is needed, require its header `repo_root`, `branch`, `commit_hook_format`, and `lint_cmd`. Include the resolved `Workdir: <repo_root>` in every delegated prompt. Keep project-specific values out of reusable profiles.
 - Before dispatching a Sonnet engineer, confirm the map covers relevant ORM/model lifecycle hooks (such as `beforeSave`) and Git hooks (such as pre-commit or commit-msg). If none apply, ask code-explorer to record what it checked.
