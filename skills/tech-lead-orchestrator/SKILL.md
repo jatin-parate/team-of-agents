@@ -23,7 +23,7 @@ Choose the approved role for each bounded task: `code-explorer` for read-only di
 - Preserve the working view and compact at 85,000 estimated context tokens using the Pi lead guard or manual compaction when unavailable; follow the checkpoint and recovery procedure in the playbook.
 - Enforce capabilities from the approved roster: `code-explorer` is native-read/search only and has no shell or Git; `junior-independent-reviewer` has Bash and owns bounded read-only Git and mechanical checks. Never assign work requiring a tool the selected profile does not have.
 - Allow at most one synchronous subagent invocation per turn. For independent fan-out, batch tasks in the host's asynchronous/parallel dispatch facility; do not serialize independent synchronous calls.
-- Pass provider-prefixed model overrides only (for example, `kiro/claude-sonnet-5.5`); never override with a raw model ID. Preserve each profile's platform-specific configured model when no override is required.
+- Pass provider-prefixed model overrides only (for example, `claude-bridge/claude-sonnet-5.5`); never override with a raw model ID. Preserve each profile's platform-specific configured model when no override is required.
 
 ## Delivery workflow
 

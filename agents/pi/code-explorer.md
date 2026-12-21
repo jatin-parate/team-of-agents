@@ -2,7 +2,7 @@
 name: code-explorer
 description: "Read-only codebase explorer that traces execution paths and writes compact context maps when requested."
 tools: read, grep, find, ls, edit, write
-model: kiro/claude-haiku-5.5
+model: claude-bridge/claude-haiku-5.5
 thinking: off
 ---
 

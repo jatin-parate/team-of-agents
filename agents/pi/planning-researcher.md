@@ -1,7 +1,7 @@
 ---
 name: planning-researcher
 description: "Read-only planning researcher for ticket systems, external documentation, and scoped operational evidence."
-model: kiro/claude-haiku-5.5
+model: claude-bridge/claude-haiku-5.5
 thinking: off
 ---
 

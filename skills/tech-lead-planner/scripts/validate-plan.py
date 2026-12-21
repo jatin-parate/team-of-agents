@@ -12,7 +12,7 @@ from urllib.parse import unquote, urlsplit
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 ID_DEFINITION = re.compile(
     r"^\s*(?:#{1,6}\s+|\*\*ID:\*\*\s*|ID:\s*)"
-    r"((?:REQ|TASK|TEST|DEC|Q|RISK)-\d+[A-Z]?)\b",
+    r"((?:(?:REQ|TASK|TEST|DEC|Q|RISK)-\d+[A-Z]?|(?:R|D|Q|T)-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d+))\b",
     re.IGNORECASE | re.MULTILINE,
 )
 
@@ -32,11 +32,16 @@ def validate(root: Path) -> list[str]:
         for match in LINK.finditer(content):
             target = match.group(1).strip().split(maxsplit=1)[0].strip("<>")
             parsed = urlsplit(target)
-            if parsed.scheme or target.startswith("//") or not parsed.path:
+            if parsed.scheme or target.startswith("//"):
                 continue
-            destination = (page.parent / unquote(parsed.path)).resolve()
+            destination = (page.parent / unquote(parsed.path)).resolve() if parsed.path else page
             if not destination.exists():
                 errors.append(f"LINK {page.relative_to(root)}: {target}")
+            elif parsed.fragment and destination.suffix.lower() == ".md":
+                headings = re.findall(r"^#{1,6}\s+(.+?)\s*#*\s*$", destination.read_text(encoding="utf-8"), re.MULTILINE)
+                anchors = [re.sub(r"[^\w\- ]", "", h.lower()).replace(" ", "-") for h in headings]
+                if unquote(parsed.fragment).lower() not in anchors:
+                    errors.append(f"ANCHOR {page.relative_to(root)}: {target}")
     for identifier, sources in sorted(definitions.items()):
         if len(sources) > 1:
             errors.append(f"DUPLICATE {identifier}: {', '.join(sources)}")
