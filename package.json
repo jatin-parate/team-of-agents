@@ -13,7 +13,7 @@
     ],
     "subagents": {
       "agents": [
-        "./agents/pi"
+        "./pi/agents"
       ]
     },
     "prompts": [

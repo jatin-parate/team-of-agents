@@ -89,7 +89,7 @@ Start a new Pi session and run `/skill:setup-pi-agents`. The setup skill install
 
 This setup requires Pi 1.2.0 or newer and a configured Pi provider named `claude-bridge` that exposes `claude-bridge/claude-haiku-5.5` and `claude-bridge/claude-sonnet-5.5`. Check both in Pi’s `/model` picker. Model availability and capabilities depend on your provider and account. This package does not install or authenticate the provider. To run the parent Pi session on claude-bridge as well, use `pi --model claude-bridge/claude-sonnet-5.5` or select a claude-bridge model in `/model`.
 
-Pi agent profiles are in `agents/pi/`; the Codex TOML, Claude Code Markdown, and Kiro JSON profiles are not loaded by Pi. Review package sources before installing them because Pi packages can include executable extensions.
+Pi agent profiles are in `pi/agents/`; the Codex TOML, Claude Code Markdown, and Kiro JSON profiles are not loaded by Pi. Review package sources before installing them because Pi packages can include executable extensions.
 
 ### Pi lead compaction and delegation guard
 
@@ -162,6 +162,6 @@ See [`AGENTS.md`](AGENTS.md) for repository-specific guidance and validation ste
 - `scripts/`: Claude hook, Pi assistant event combiner, and Pi session audit helper.
 - `skills/`: skills bundled into the plugin.
 - `agents/`: companion Codex TOML and Claude Code Markdown agent definitions.
-- `agents/pi/`: Pi-specific subagent profiles.
+- `pi/agents/`: Pi-specific subagent profiles (kept outside `agents/` so Claude Code does not load them as `team-of-agents:pi:*`).
 - `.kiro/agents/`: Kiro project custom-agent profiles.
 - `skills/setup-kiro-subagents/`: Power skill that installs the specialist profiles into another Kiro workspace.

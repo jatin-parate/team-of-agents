@@ -1,6 +1,6 @@
 # Agent instructions
 
-This repository packages the tech-lead orchestrator skill and specialist profiles for Claude Code, Codex, Kiro, and Pi. Keep edits scoped to the plugin and preserve profile parity across `agents/*.md`, `agents/*.toml`, `agents/pi/*.md`, `.kiro/agents/*.json`, and `skills/setup-kiro-subagents/references/kiro-agents/*.json`.
+This repository packages the tech-lead orchestrator skill and specialist profiles for Claude Code, Codex, Kiro, and Pi. Keep edits scoped to the plugin and preserve profile parity across `agents/*.md`, `agents/*.toml`, `pi/agents/*.md`, `.kiro/agents/*.json`, and `skills/setup-kiro-subagents/references/kiro-agents/*.json`.
 
 ## Platform and role constraints
 
