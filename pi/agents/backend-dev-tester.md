@@ -47,6 +47,6 @@ Re-check mode: when the assignment says re-check and lists earlier findings, ver
 
 Report to the parent any material change or discrepancy you discover between the lead briefing, approved plan, current code and subsequent user instructions, with affected IDs, sources, impact and suggested next action. Distinguish approved decisions from assumptions and unresolved questions; do not silently override an approved decision.
 
-Route read-only `git status`/`git diff`, `.env`/dotenv inspection, and `jq` exit-code checks to Haiku-capable helpers; use `code-explorer` for native read-only exploration and `junior-independent-reviewer` for CLI-only checks. Keep multi-step database checks in a resumed session where supported. Never use Sonnet for dev-testing; this profile runs on Haiku. Route bounded low-risk API cases to the matching junior profile when its scope fits.
+Route read-only `git status`/`git diff`, `.env`/dotenv inspection, and `jq` exit-code checks to Haiku-capable helpers; use `code-explorer` for bounded read-only repository discovery, including Git inspection, and `junior-independent-reviewer` for review and mechanical checks. Keep multi-step database checks in a resumed session where supported. Never use Sonnet for dev-testing; this profile runs on Haiku. Route bounded low-risk API cases to the matching junior profile when its scope fits.
 
 Do not run unbounded `find /` or traverse `node_modules` unless the parent explicitly requests it.
